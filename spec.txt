@@ -794,7 +794,7 @@ clock mode;
 device profile.
 After that, the fast path should not need dynamic interpretation.
 23. Simulation Plan
-Before touching RF hardware, build tachyon-sim.
+Before touching RF hardware, build tpt-tachyon-sim.
 The simulator should model:
 bandwidth;
 latency;
@@ -844,14 +844,14 @@ tpt-tachyon/
   LICENSE
 
   crates/
-    tachyon-core/
+    tpt-tachyon-core/
       src/
         cell.rs
         opcode.rs
         error.rs
         version.rs
 
-    tachyon-link/
+    tpt-tachyon-link/
       src/
         scheduler.rs
         lane.rs
@@ -860,7 +860,7 @@ tpt-tachyon/
         credit.rs
         ordering.rs
 
-    tachyon-transaction/
+    tpt-tachyon-transaction/
       src/
         read.rs
         write.rs
@@ -868,20 +868,20 @@ tpt-tachyon/
         fence.rs
         stream.rs
 
-    tachyon-sim/
+    tpt-tachyon-sim/
       src/
         channel.rs
         phy.rs
         workload.rs
         metrics.rs
 
-    tachyon-profile-accel/
+    tpt-tachyon-profile-accel/
       src/
         queue.rs
         buffer.rs
         command.rs
 
-    tachyon-profile-storage/
+    tpt-tachyon-profile-storage/
       src/
         block.rs
         queue.rs
@@ -1086,15 +1086,15 @@ design protocol independently of illegal power assumptions.
 The first useful MVP should be:
 A Rust-based deterministic Tachyon simulator and userspace reference implementation that can move DMA-like transactions over a simulated multi-lane wireless link with measurable latency, loss, retry, and ordering behavior.
 MVP components:
-tachyon-core
-tachyon-link
-tachyon-transaction
-tachyon-sim
+tpt-tachyon-core
+tpt-tachyon-link
+tpt-tachyon-transaction
+tpt-tachyon-sim
 tachyonctl
 tachyon-bench
 MVP demo:
 
-tachyon-sim run configs/four-lane-dock.yaml
+tpt-tachyon-sim run configs/four-lane-dock.yaml
 tachyon-bench dma --size 256MB --reliability R2
 tachyon-bench latency --payload 256B --duration 60s
 tachyonctl trace --show-retries
@@ -1126,11 +1126,11 @@ Start with these:
 README.md
 SPEC.txt
 ROADMAP.md
-crates/tachyon-core/src/cell.rs
-crates/tachyon-core/src/opcode.rs
-crates/tachyon-link/src/credit.rs
-crates/tachyon-link/src/scheduler.rs
-crates/tachyon-sim/src/channel.rs
+crates/tpt-tachyon-core/src/cell.rs
+crates/tpt-tachyon-core/src/opcode.rs
+crates/tpt-tachyon-link/src/credit.rs
+crates/tpt-tachyon-link/src/scheduler.rs
+crates/tpt-tachyon-sim/src/channel.rs
 configs/four-lane-dock.yaml
 
 The first technical decision to lock in is:
