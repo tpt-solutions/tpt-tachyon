@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+[package]
+name = "tpt-tachyon-sim"
+description = "Deterministic Tachyon link simulator: channel, lanes, retry, workloads, metrics and YAML configs"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+readme = "README.md"
+keywords = ["tachyon", "simulator", "wireless", "latency", "benchmark"]
+categories = ["simulation", "network-programming", "science"]
+publish = false
+
+[dependencies]
+tpt-tachyon-core = { path = "../tpt-tachyon-core" }
+tpt-tachyon-link = { path = "../tpt-tachyon-link" }
+serde = { version = "1", features = ["derive"] }
+serde_yaml_ng = "0.10"
+
+[[bin]]
+name = "tachyon-sim"
+path = "src/main.rs"
+
+[lints]
+workspace = true

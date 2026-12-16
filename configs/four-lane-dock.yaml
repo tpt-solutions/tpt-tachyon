@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Four-lane desk dock, spec §23.1, plus simulator-only parameters.
+# All results from this file are simulation output (Source: sim).
+link:
+  name: desk-dock-60ghz
+  distance_m: 0.5
+  lanes: 4
+  lane_rate_gbps: 25
+  base_latency_ns: 500
+  jitter_ns: 100
+  ber: 1.0e-9
+  slot_ns: 256
+  guard_ns: 16
+  retry_window_cells: 64
+  fec: false
+  cell_size: 256
+  loss_probability: 0.0
+  lane_skew_ns: [0, 5, 10, 15]
+  retry_limit: 4
+  seed: 1
