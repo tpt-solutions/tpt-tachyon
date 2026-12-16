@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+[package]
+name = "tpt-tachyon-core"
+description = "Tachyon fixed-format cell model, opcodes, error codes and session contract (no_std)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+readme = "README.md"
+keywords = ["tachyon", "wireless", "interconnect", "cell-format", "no-std"]
+categories = ["no-std", "network-programming", "encoding"]
+publish = false
+
+[features]
+default = ["std"]
+std = []
+alloc = []
+
+[dev-dependencies]
+proptest = "1"
+
+[lints]
+workspace = true
