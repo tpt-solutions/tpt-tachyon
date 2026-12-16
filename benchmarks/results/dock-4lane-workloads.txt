@@ -1,0 +1,144 @@
+Source: sim (not a hardware measurement)
+Workload: ai-tensor
+Link: desk-dock-60ghz
+Payload: 262144 B x 100 (100 messages)
+Lanes: 4 / 4
+Cell size: 256 B
+Reliability: R2
+Median latency: 83.23 us
+P99 latency: 83.37 us
+Throughput: 21.00 Gbps
+Retries: 0 (0.0000% of transmissions)
+Ordering violations: 55847
+Credit stalls: 113440
+Lost cells: 0  Failed cells: 0  Corrupt delivered: 0  Incomplete messages: 0
+Breakdown (mean ns per cell): queue 41102.3, slot 189.9, serialization 82.0, propagation 557.5, retry 0.0, reorder 0.0
+
+Source: sim (not a hardware measurement)
+Workload: nvme-random-read
+Link: desk-dock-60ghz
+Payload: 4096 B x 5000 (5000 messages)
+Lanes: 4 / 4
+Cell size: 256 B
+Reliability: R3
+Median latency: 2.89 us
+P99 latency: 3.04 us
+Throughput: 16.38 Gbps
+Retries: 0 (0.0000% of transmissions)
+Ordering violations: 0
+Credit stalls: 0
+Lost cells: 0  Failed cells: 0  Corrupt delivered: 0  Incomplete messages: 0
+Breakdown (mean ns per cell): queue 473.1, slot 178.7, serialization 82.0, propagation 557.5, retry 0.0, reorder 17.9
+
+Source: sim (not a hardware measurement)
+Workload: gpu-command-queue
+Link: desk-dock-60ghz
+Payload: 64 B x 10000 (10000 messages)
+Lanes: 4 / 4
+Cell size: 256 B
+Reliability: R2
+Median latency: 774 ns
+P99 latency: 939 ns
+Throughput: 0.51 Gbps
+Retries: 0 (0.0000% of transmissions)
+Ordering violations: 0
+Credit stalls: 0
+Lost cells: 0  Failed cells: 0  Corrupt delivered: 0  Incomplete messages: 0
+Breakdown (mean ns per cell): queue 0.0, slot 135.2, serialization 82.0, propagation 557.4, retry 0.0, reorder 0.0
+
+Source: sim (not a hardware measurement)
+Workload: video-stream
+Link: desk-dock-60ghz
+Payload: 8192 B x 1 (1 messages)
+Lanes: 4 / 4
+Cell size: 256 B
+Reliability: R1
+Median latency: 3.17 us
+P99 latency: 3.17 us
+Throughput: 20.65 Gbps
+Retries: 0 (0.0000% of transmissions)
+Ordering violations: 17
+Credit stalls: 0
+Lost cells: 0  Failed cells: 0  Corrupt delivered: 0  Incomplete messages: 0
+Breakdown (mean ns per cell): queue 1030.7, slot 174.8, serialization 82.0, propagation 552.0, retry 0.0, reorder 0.0
+
+Source: sim (not a hardware measurement)
+Workload: memory-page-prefetch
+Link: desk-dock-60ghz
+Payload: 4096 B x 640 (640 messages)
+Lanes: 4 / 4
+Cell size: 256 B
+Reliability: R2
+Median latency: 21.32 us
+P99 latency: 41.87 us
+Throughput: 2.20 Gbps
+Retries: 0 (0.0000% of transmissions)
+Ordering violations: 5129
+Credit stalls: 10712
+Lost cells: 0  Failed cells: 0  Corrupt delivered: 0  Incomplete messages: 0
+Breakdown (mean ns per cell): queue 20457.3, slot 189.6, serialization 82.0, propagation 557.4, retry 0.0, reorder 0.0
+
+Source: sim (not a hardware measurement)
+Workload: link-obstruction
+Link: desk-dock-60ghz
+Payload: 262144 B x 100 (100 messages)
+Lanes: 4 / 4
+Cell size: 256 B
+Reliability: R2
+Median latency: 83.26 us
+P99 latency: 284.14 us
+Throughput: 21.00 Gbps
+Retries: 8 (0.0066% of transmissions)
+Ordering violations: 60354
+Credit stalls: 114833
+Lost cells: 0  Failed cells: 0  Corrupt delivered: 0  Incomplete messages: 0
+Breakdown (mean ns per cell): queue 63337.4, slot 203.1, serialization 82.0, propagation 557.4, retry 0.1, reorder 0.0
+
+Source: sim (not a hardware measurement)
+Workload: lane-failure
+Link: desk-dock-60ghz
+Payload: 262144 B x 100 (100 messages)
+Lanes: 3 / 4
+Cell size: 256 B
+Reliability: R2
+Median latency: 83.38 us
+P99 latency: 591.57 us
+Throughput: 19.96 Gbps
+Retries: 0 (0.0000% of transmissions)
+Ordering violations: 51816
+Credit stalls: 116750
+Lost cells: 0  Failed cells: 0  Corrupt delivered: 0  Incomplete messages: 0
+Breakdown (mean ns per cell): queue 169222.0, slot 189.9, serialization 82.0, propagation 556.2, retry 0.0, reorder 0.0
+
+Source: sim (not a hardware measurement)
+Workload: retry-storm
+Link: desk-dock-60ghz
+Payload: 262144 B x 100 (100 messages)
+Lanes: 4 / 4
+Cell size: 256 B
+Reliability: R2
+Median latency: 85.44 us
+P99 latency: 89.84 us
+Throughput: 21.00 Gbps
+Retries: 248 (0.2039% of transmissions)
+Ordering violations: 76070
+Credit stalls: 113430
+Lost cells: 0  Failed cells: 0  Corrupt delivered: 0  Incomplete messages: 0
+Breakdown (mean ns per cell): queue 41776.3, slot 190.1, serialization 82.2, propagation 558.6, retry 2.6, reorder 0.0
+
+Source: sim (not a hardware measurement)
+Workload: thermal-throttling
+Link: desk-dock-60ghz
+Payload: 262144 B x 100 (100 messages)
+Lanes: 4 / 4
+Cell size: 256 B
+Reliability: R2
+Median latency: 83.26 us
+P99 latency: 83.43 us
+Throughput: 21.00 Gbps
+Retries: 0 (0.0000% of transmissions)
+Ordering violations: 55847
+Credit stalls: 113440
+Lost cells: 0  Failed cells: 0  Corrupt delivered: 0  Incomplete messages: 0
+Breakdown (mean ns per cell): queue 41143.2, slot 149.0, serialization 123.0, propagation 557.5, retry 0.0, reorder 0.0
+

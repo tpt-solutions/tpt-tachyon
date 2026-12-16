@@ -1,0 +1,16 @@
+Source: sim (not a hardware measurement)
+Workload: retry-storm
+Link: desk-dock-60ghz
+Payload: 262144 B x 50 (50 messages)
+Lanes: 4 / 4
+Cell size: 256 B
+Reliability: R2
+Median latency: 85.41 us
+P99 latency: 89.58 us
+Throughput: 20.98 Gbps
+Retries: 122 (0.2006% of transmissions)
+Ordering violations: 37742
+Credit stalls: 56705
+Lost cells: 0  Failed cells: 0  Corrupt delivered: 0  Incomplete messages: 0
+Breakdown (mean ns per cell): queue 41684.1, slot 190.1, serialization 82.2, propagation 558.7, retry 2.5, reorder 0.0
+

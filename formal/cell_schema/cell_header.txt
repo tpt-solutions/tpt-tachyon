@@ -1,0 +1,17 @@
+# Tachyon cell header, protocol v0.1. Single source for docs, code and tests.
+# Format: <field> <byte_offset> <byte_size>. All multi-byte fields little-endian.
+# Read by crates/tpt-tachyon-core/tests/formal_schema.rs; keep in sync with cell.rs.
+version          0   1
+cell_type        1   1
+opcode           2   2
+header_len       4   2
+payload_len      6   2
+virtual_channel  8   2
+key_epoch       10   1
+reserved_byte   11   1
+sequence        12   4
+transaction_id  16   8
+address_or_tag  24   8
+flags           32   4
+header_crc      36   4
+payload_start   40   0

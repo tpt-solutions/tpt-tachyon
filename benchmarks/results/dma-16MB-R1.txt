@@ -1,0 +1,15 @@
+Source: sim (not a hardware measurement)
+Workload: dma
+Link: desk-dock-60ghz
+Payload: 16777216 B x 1 (1 messages)
+Lanes: 4 / 4
+Cell size: 256 B
+Reliability: R1
+Median latency: 5.28 ms
+P99 latency: 5.28 ms
+Throughput: 25.41 Gbps
+Retries: 0 (0.0000% of transmissions)
+Ordering violations: 32869
+Credit stalls: 76580
+Lost cells: 0  Failed cells: 0  Corrupt delivered: 0  Incomplete messages: 0
+Breakdown (mean ns per cell): queue 2640556.0, slot 190.0, serialization 82.0, propagation 557.5, retry 0.0, reorder 0.0
