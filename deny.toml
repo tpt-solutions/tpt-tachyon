@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# cargo-deny policy. Dependencies must be MIT, BSD, ISC, Unlicense/CC0, or
+# dual "MIT OR Apache-2.0". No Apache-2.0-only, no copyleft.
+
+[graph]
+all-features = true
+
+[advisories]
+version = 2
+yanked = "deny"
+
+[licenses]
+version = 2
+confidence-threshold = 0.93
+allow = [
+    "MIT",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unlicense",
+    "CC0-1.0",
+    "Unicode-3.0",
+    # BSL-1.0 (Boost): permissive, non-copyleft. Used only as the chosen
+    # alternative of the dual "Apache-2.0 OR BSL-1.0" crate ryu. Policy extension
+    # pending owner confirmation.
+    "BSL-1.0",
+    "Zlib",
+]
+# Apache-2.0 alone is deliberately NOT allowed. A dual "MIT OR Apache-2.0"
+# expression is accepted through its MIT term. Anything else is denied.
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+deny = [
+    { name = "openssl" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+[workspace]
+resolver = "2"
+members = [
+    "crates/tpt-tachyon-core",
+    "crates/tpt-tachyon-link",
+    "crates/tpt-tachyon-transaction",
+    "crates/tpt-tachyon-sim",
+    "crates/tpt-tachyon-eth-bridge",
+    "crates/tpt-tachyon-profile-accel",
+    "crates/tpt-tachyon-profile-storage",
+    "tools/tpt-tachyon-ctl",
+    "tools/tpt-tachyon-bench",
+    "tools/tpt-tachyon-trace",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/tpt-solutions/tpt-tachyon"
+authors = ["TPT Solutions"]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+all = "warn"
