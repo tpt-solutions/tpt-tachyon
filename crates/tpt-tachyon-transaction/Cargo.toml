@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+[package]
+name = "tpt-tachyon-transaction"
+description = "Tachyon transaction layer: reads, writes, DMA, fences, streams, doorbells and interrupts (no_std)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+readme = "README.md"
+keywords = ["tachyon", "transaction-layer", "dma", "fence", "no-std"]
+categories = ["no-std", "network-programming", "hardware-support"]
+publish = false
+
+[dependencies]
+tpt-tachyon-core = { path = "../tpt-tachyon-core", default-features = false }
+tpt-tachyon-link = { path = "../tpt-tachyon-link" }
+
+[lints]
+workspace = true
