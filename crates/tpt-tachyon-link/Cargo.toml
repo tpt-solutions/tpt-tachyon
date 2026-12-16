@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+[package]
+name = "tpt-tachyon-link"
+description = "Tachyon deterministic link layer: credits, superframe scheduling, lanes, retry, ordering, clock and training (no_std)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+readme = "README.md"
+keywords = ["tachyon", "link-layer", "credit-flow", "lane-bonding", "deterministic"]
+categories = ["no-std", "network-programming", "hardware-support"]
+publish = false
+
+[dependencies]
+tpt-tachyon-core = { path = "../tpt-tachyon-core", default-features = false }
+
+[dev-dependencies]
+proptest = "1"
+
+[lints]
+workspace = true
