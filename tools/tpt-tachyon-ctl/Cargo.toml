@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+[package]
+name = "tpt-tachyon-ctl"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+readme = "README.md"
+keywords = ["tachyon", "cli", "link-status", "training", "hardware-support"]
+categories = ["command-line-utilities", "hardware-support"]
+publish = false
+
+[dependencies]
+tpt-tachyon-sim = { path = "../../crates/tpt-tachyon-sim" }
+tpt-tachyon-link = { path = "../../crates/tpt-tachyon-link" }
+
+[[bin]]
+name = "tachyonctl"
+path = "src/main.rs"
+
+[lints]
+workspace = true

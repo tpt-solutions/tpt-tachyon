@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+[package]
+name = "tpt-tachyon-trace"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+readme = "README.md"
+keywords = ["tachyon", "trace", "cli", "telemetry", "simulation"]
+categories = ["command-line-utilities", "development-tools::debugging"]
+publish = false
+
+[dependencies]
+tpt-tachyon-sim = { path = "../../crates/tpt-tachyon-sim" }
+
+[[bin]]
+name = "tachyon-trace"
+path = "src/main.rs"
+
+[lints]
+workspace = true
