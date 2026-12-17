@@ -87,4 +87,14 @@ mod tests {
         assert_eq!(r.out_of_order, 1);
         assert_eq!(r.duplicates, 1);
     }
+
+    #[test]
+    fn sequence_wraps_around_u32() {
+        let mut r = StreamReceiver::new();
+        assert_eq!(r.observe(u32::MAX - 1), StreamEvent::InOrder);
+        assert_eq!(r.observe(u32::MAX), StreamEvent::InOrder);
+        assert_eq!(r.observe(0), StreamEvent::InOrder, "wrap is not a gap");
+        assert_eq!(r.observe(2), StreamEvent::Gap { lost: 1 });
+        assert_eq!(r.lost, 1);
+    }
 }

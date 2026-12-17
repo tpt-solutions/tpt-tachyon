@@ -20,4 +20,16 @@ mod tests {
         assert!(verify(b"123456789", 0xCBF4_3926));
         assert!(!verify(b"123456780", 0xCBF4_3926));
     }
+
+    #[test]
+    fn empty_input_has_zero_crc_and_any_bit_flip_is_detected() {
+        assert_eq!(crc32(&[]), 0);
+        let mut data = *b"tachyon header bytes";
+        let good = crc32(&data);
+        for i in 0..data.len() {
+            data[i] ^= 0x01;
+            assert!(!verify(&data, good), "bit flip at byte {i} went undetected");
+            data[i] ^= 0x01;
+        }
+    }
 }
