@@ -70,10 +70,36 @@ cargo run -p tpt-tachyon-eth-bridge --example loopback -- 200 4096
 - **Throughput is modest.** On loopback the example sends 0.8 MB in about
   0.44 s. Polling uses 200 µs sleeps, and each delivered cell returns its own
   CREDIT cell. Both are simple and both are targets for later work.
-- **No security on the wire.** The placeholder tag in `tpt-tachyon-link::auth`
-  is not used here.
-- **No time sync.** Slot timing is not enforced over UDP.
+- **Auth is a placeholder.** With a key, data, CREDIT and RESET cells carry the
+  placeholder tag from `tpt-tachyon-link::auth`. That tag is not cryptographic
+  (D-11). The handshake PING is plain, and encrypted or isolated modes are not implemented.
+- **No time sync.** Slot timing is not enforced over UDP. Measured jitter is in
+  [`docs/timing-and-transports.md`](../../docs/timing-and-transports.md).
 - **Loopback tested only.** Multi-host runs and non-loopback addresses are untested.
+- **Pending messages are unbounded** on the receive side until the caller calls `recv`.
+
+## Reset, close and reconnect
+
+- `reset()` sends a RESET cell, clears the session, and moves the link to `Down`.
+  The session generation (`key_epoch`) advances. Cells from an older generation
+  are dropped, so stragglers cannot revive the old session.
+- After a reset, both ends call `handshake()` again.
+- `close()` sends RESET, clears the session and refuses further sends and handshakes.
+
+## Telemetry and statistics
+
+`Bridge::telemetry()` returns a `tpt_tachyon_link::telemetry::Telemetry`, which
+records sent and corrupt cells. `Bridge::stats()` counts datagrams, rejected cells,
+duplicates, credit returns, authentication failures, replays and resets.
+
+## Timing example
+
+```sh
+cargo run -p tpt-tachyon-eth-bridge --example timing --release -- 500
+```
+
+Measures sleep overshoot and loopback round-trip time on the host. These are
+OS numbers, not link figures. Recorded results are in the timing doc.
 
 ## Testing
 
@@ -83,7 +109,9 @@ cargo test -p tpt-tachyon-eth-bridge
 
 Tests cover the handshake on both ends (agreed contract fields match, roles are
 Master and Follower), 4-lane intact in-order delivery with mixed VCs and sizes,
-and a handshake timeout when no peer exists.
+a handshake timeout when no peer exists, auth mode end to end, a mismatched key
+dropping every data cell, a plain/auth pair refusing to negotiate, reset and
+reconnect (with stragglers from the old session dropped), and `close` refusing work.
 
 ## Related crates
 
