@@ -84,3 +84,126 @@ mod tests {
         assert!(d.drift_ppm().unwrap() < 0);
     }
 }
+
+/// Length of a SYNC cell body: `master_ns: u64 LE`, `seq: u32 LE`.
+pub const SYNC_BODY_LEN: usize = 12;
+
+/// Encodes a SYNC cell body carrying the master clock reading and a sequence number.
+#[must_use]
+pub fn encode_sync_body(master_ns: u64, seq: u32) -> [u8; SYNC_BODY_LEN] {
+    let m = master_ns.to_le_bytes();
+    let s = seq.to_le_bytes();
+    [
+        m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], s[0], s[1], s[2], s[3],
+    ]
+}
+
+/// Decodes a SYNC cell body into `(master_ns, seq)`.
+///
+/// # Errors
+/// [`tpt_tachyon_core::error::Error::MalformedBody`] if the body is not exactly 12 bytes.
+pub fn decode_sync_body(body: &[u8]) -> Result<(u64, u32), tpt_tachyon_core::error::Error> {
+    if body.len() != SYNC_BODY_LEN {
+        return Err(tpt_tachyon_core::error::Error::MalformedBody(
+            "SYNC body must be 12 bytes",
+        ));
+    }
+    let mut m = [0u8; 8];
+    m.copy_from_slice(&body[..8]);
+    let mut s = [0u8; 4];
+    s.copy_from_slice(&body[8..]);
+    Ok((u64::from_le_bytes(m), u32::from_le_bytes(s)))
+}
+
+/// Maps local time onto master time using the most recent sync sample and the
+/// estimated drift. Before the first sync no mapping is possible.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SlaveClock {
+    drift: DriftEstimator,
+    anchor: Option<SyncSample>,
+    last_seq: Option<u32>,
+}
+
+impl SlaveClock {
+    /// Creates a slave clock with no synchronisation yet.
+    #[must_use]
+    pub const fn new() -> Self {
+        Self {
+            drift: DriftEstimator::new(),
+            anchor: None,
+            last_seq: None,
+        }
+    }
+
+    /// Applies a SYNC cell. A cell whose sequence number does not advance is
+    /// ignored, so a duplicated or reordered SYNC cannot move the clock backwards.
+    /// Returns `false` when the cell was ignored.
+    pub fn on_sync(&mut self, local_ns: u64, master_ns: u64, seq: u32) -> bool {
+        if let Some(last) = self.last_seq {
+            let delta = seq.wrapping_sub(last);
+            if delta == 0 || delta > u32::MAX / 2 {
+                return false;
+            }
+        }
+        let sample = SyncSample {
+            local_ns,
+            remote_ns: master_ns,
+        };
+        self.drift.observe(sample);
+        self.anchor = Some(sample);
+        self.last_seq = Some(seq);
+        true
+    }
+
+    /// Estimated drift in ppm, see [`DriftEstimator::drift_ppm`].
+    #[must_use]
+    pub fn drift_ppm(&self) -> Option<i64> {
+        self.drift.drift_ppm()
+    }
+
+    /// Converts a local timestamp to master time, correcting for the estimated
+    /// drift. Returns `None` before the first sync or for times before the anchor.
+    #[must_use]
+    pub fn to_master(&self, local_ns: u64) -> Option<u64> {
+        let a = self.anchor?;
+        if local_ns < a.local_ns {
+            return None;
+        }
+        let elapsed = i128::from(local_ns - a.local_ns);
+        let ppm = i128::from(self.drift.drift_ppm().unwrap_or(0));
+        let master = i128::from(a.remote_ns) + elapsed + elapsed * ppm / 1_000_000;
+        u64::try_from(master).ok()
+    }
+}
+
+#[cfg(test)]
+mod sync_tests {
+    use super::*;
+
+    #[test]
+    fn sync_body_round_trip() {
+        let body = encode_sync_body(0x0102_0304_0506_0708, 9);
+        assert_eq!(decode_sync_body(&body), Ok((0x0102_0304_0506_0708, 9)));
+        assert!(decode_sync_body(&body[..11]).is_err());
+    }
+
+    #[test]
+    fn slave_corrects_for_drift() {
+        let mut c = SlaveClock::new();
+        assert_eq!(c.to_master(10), None);
+        assert!(c.on_sync(0, 0, 1));
+        assert!(c.on_sync(1_000_000_000, 1_000_000_000 + 50_000, 2));
+        // Master runs 50 ppm fast: 2 s of local time maps to 2 s + 100 us.
+        assert_eq!(c.drift_ppm(), Some(50));
+        assert_eq!(c.to_master(2_000_000_000), Some(2_000_000_000 + 100_000));
+    }
+
+    #[test]
+    fn stale_or_duplicate_sync_is_ignored() {
+        let mut c = SlaveClock::new();
+        assert!(c.on_sync(0, 0, 5));
+        assert!(!c.on_sync(10, 10, 5));
+        assert!(!c.on_sync(10, 10, 4));
+        assert!(c.on_sync(10, 10, 6));
+    }
+}

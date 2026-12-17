@@ -17,4 +17,5 @@ pub mod lane;
 pub mod ordering;
 pub mod retry;
 pub mod scheduler;
+pub mod telemetry;
 pub mod training;

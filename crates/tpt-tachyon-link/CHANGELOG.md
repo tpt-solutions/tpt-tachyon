@@ -19,7 +19,13 @@ semantic versioning.
 - `fec`: `FecModel` cost model.
 - Property tests for reorder and credit invariants (`proptest`).
 
+### Added
+- `clock::SlaveClock`: maps local time to master time with drift correction, and ignores duplicate or reordered SYNC cells.
+- `clock::encode_sync_body` and `decode_sync_body`: 12-byte SYNC body codec.
+- `telemetry::Telemetry` and `Snapshot`: sent, lost, corrupt and retransmitted counters; latency min/mean/max; smoothed jitter; lane skew; loss, corrupt and retry rates in ppm; BER estimate; thermal and beam quality when a PHY reports them.
+- `tests/invariants.rs`: property tests mirroring the invariants in `formal/invariants` (no send without credit, VC isolation, fence ordering against an independent model, retry resolution, and at least one lane surviving degradation).
+
 ### Known limitations
-- No master clock or sync-cell generation yet.
+- No master clock or sync-cell generation yet; the eth-bridge does not exchange SYNC cells.
 - R4 control duplication is not yet exercised by the simulator.
 - The placeholder MAC must be replaced in Phase 2.

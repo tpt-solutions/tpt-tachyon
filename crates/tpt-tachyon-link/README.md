@@ -25,7 +25,8 @@ Part of [tpt-tachyon](../../README.md). Depends on
 | `lane` | `LaneMask`, `stripe_lane` (round-robin over active lanes), `LaneStats` (latency, jitter, error ppm, reorder distance), `LaneManager` (degrades at most one lane per evaluation, never the last), `ReorderBuffer` (bounded, in-order, duplicate-suppressing). | D-07, D-08 |
 | `retry` | `RetryTracker`: fixed window, retransmit interval, attempt budget, hard deadline. Yields `Retransmit` or `Fail` with a `WireCode`. | D-09 |
 | `ordering` | `OrderTracker`: per-VC order, fences over a VC mask. A fence never passes earlier work on its mask, and later traffic cannot pass it. | §17 |
-| `clock` | `DriftEstimator`: drift in ppm from two sync samples. Not yet wired into the simulator. | §15.3 |
+| `clock` | `DriftEstimator` (drift in ppm from sync samples); `SlaveClock` (maps local time to master time with drift correction; ignores duplicate or reordered SYNC cells); SYNC body codec (`encode_sync_body`, `decode_sync_body`, 12 bytes). Not yet exchanged over a transport. | §15.3 |
+| `telemetry` | `Telemetry`: counters for sent, lost, corrupt and retransmitted cells, latency min/mean/max, smoothed jitter, lane skew, and a BER estimate from corrupt cells. Thermal and beam quality are stored only when a PHY reports them. `snapshot()` gives the derived rates in ppm. | Phase 1 telemetry |
 | `training` | `step`: the link state machine (Down, Discover, Training, Up, Degraded). RESET goes to Down from any state. Undefined transitions are errors. | D-10 |
 | `auth` | **Placeholder, not cryptographic.** `placeholder_tag` (a keyed FNV plus SplitMix finaliser) and `ReplayWindow` (64-entry sliding window). | D-11 |
 | `fec` | `FecModel`: a cost model for a 9/10 code. It adds bytes and decode latency but implements no codec. | §9.2 |
@@ -77,8 +78,12 @@ with duplicates, and random credit operations.
 
 - Control-cell duplication (R4) is modelled as "send on every active lane"
   (`LaneManager::control_lanes`). The simulator does not yet send duplicates.
-- The clock model has a drift estimator but no master clock or sync-cell
-  generator.
+- The clock model has a slave clock and a SYNC codec, but no master-side
+  generator and no exchange over a transport. The eth-bridge does not send SYNC cells.
+- `telemetry` only knows what its caller records. The eth-bridge records sent and
+  corrupt cells. It has no per-cell timestamps, so latency, jitter and lane skew stay empty there.
+- Property tests in `tests/invariants.rs` check the invariants on random
+  inputs. They do not prove them. TLC has not been run on the TLA+ models.
 - `auth` is not a MAC. Do not use it to protect anything.
 - `fec` is a cost model only.
 
