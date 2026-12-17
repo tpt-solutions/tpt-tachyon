@@ -8,7 +8,7 @@ Part of [tpt-tachyon](../../README.md). Depends on
 [`tpt-tachyon-link`](../../crates/tpt-tachyon-link/README.md).
 
 - **Status:** `link`, `train`, `trace` and `bench` run against the simulator.
-  `discover`, `pair` and `profile attach` are not implemented. They print a message and exit with code 3.
+  `discover` and `pair` are not implemented. They print a message and exit with code 3. `profile attach` runs against the simulated device on loopback.
 
 ## Run
 
@@ -29,7 +29,7 @@ The binary is named `tachyonctl`.
 | `bench latency\|throughput ...` | Simulated | Same as `tachyon-bench`, with the same options |
 | `discover` | Not implemented (exit 3) | Find devices |
 | `pair` | Not implemented (exit 3) | Pair with a device |
-| `profile attach` | Not implemented (exit 3) | Attach a device profile (spec §20) |
+| `profile attach [--profile dma\|stream] [--lanes N]` | Simulated: opens a session to the simulated device, runs a write/read-back and DMA check, prints device counters | Attach a device profile (spec §20) |
 
 Exit code 3 means "not implemented in this build". Scripts can rely on it.
 
@@ -46,7 +46,7 @@ tachyonctl bench latency --payload 256B
 ## Limits
 
 - Everything runs in the simulator. Nothing talks to a real device.
-- The discovery, pairing and profile commands wait for the Phase 1 and Phase 4 work.
+- Discovery and pairing wait for a discovery transport and the Phase 2 pairing flows. Profile attach uses the simulated device only; no hardware is probed.
 
 ## Licence
 

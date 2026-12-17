@@ -432,7 +432,9 @@ dependencies = [
 name = "tpt-tachyon-ctl"
 version = "0.1.0"
 dependencies = [
+ "tpt-tachyon-core",
  "tpt-tachyon-link",
+ "tpt-tachyon-runtime",
  "tpt-tachyon-sim",
 ]
 

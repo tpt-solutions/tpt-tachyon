@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! `tachyonctl`: control and status tool (spec §25).
 //!
-//! Commands that need a live device or the `tachyond` daemon are present for
-//! interface stability but exit with status 3 ("not available in this build").
-//! Everything else runs against the simulator and labels its output as such.
+//! Commands that need real hardware or a discovery/pairing service exit with
+//! status 3 ("not available in this build"). Everything else runs in-process
+//! against the simulator or the simulated device and labels its output as such.
 //!
 //! Usage:
 //!   tachyonctl link status [--config FILE]
@@ -11,11 +11,14 @@
 //!   tachyonctl train [--mode directional]
 //!   tachyonctl trace --vc N [--show-retries] [--config FILE] [--workload NAME]
 //!   tachyonctl bench latency|throughput ... (see tachyon-bench)
-//!   tachyonctl discover | pair | profile attach   (not in this build)
+//!   tachyonctl profile attach [--profile dma|stream] [--lanes N]
+//!   tachyonctl discover | pair   (not in this build)
 
 use std::process::ExitCode;
 
+use tpt_tachyon_core::session::Profile;
 use tpt_tachyon_link::training::{step, LinkEvent, LinkState};
+use tpt_tachyon_runtime::{attach_simulated_device, Host, RuntimeError};
 use tpt_tachyon_sim::metrics::fmt_ns;
 use tpt_tachyon_sim::trace::{self, TraceKind};
 use tpt_tachyon_sim::{
@@ -48,7 +51,7 @@ fn unavailable(what: &str) -> ExitCode {
 }
 
 fn usage() -> ExitCode {
-    eprintln!("usage: tachyonctl link status|lanes | train | trace --vc N [--show-retries] | bench ... | discover | pair | profile attach");
+    eprintln!("usage: tachyonctl link status|lanes | train | trace --vc N [--show-retries] | bench ... | profile attach [--profile dma|stream] [--lanes N] | discover | pair");
     ExitCode::from(2)
 }
 
@@ -73,7 +76,7 @@ fn main() -> ExitCode {
         "bench" => bench(rest),
         "discover" => unavailable("discover"),
         "pair" => unavailable("pair"),
-        "profile" => unavailable("profile attach"),
+        "profile" => profile(rest),
         _ => usage(),
     }
 }
@@ -109,7 +112,10 @@ fn link(rest: &[String]) -> ExitCode {
             println!("P99 latency (256 B): {}", fmt_ns(lat.p99_latency_ns));
             println!("Retry rate (ai-tensor): {:.4}%", tensor.retry_rate_pct);
             println!("Reliability: R2 (VC 2 default)");
-            println!("Clock drift: not modelled in this build");
+            println!(
+                "Clock drift (configured): {:.1} ppm (simulator model; no live link)",
+                cfg.clock_drift_ppm
+            );
             ExitCode::SUCCESS
         }
         Some("lanes") => {
@@ -127,6 +133,60 @@ fn link(rest: &[String]) -> ExitCode {
         }
         _ => usage(),
     }
+}
+
+/// `profile attach`: opens a session to the simulated device on loopback,
+/// runs one write/read/DMA check, and reports the device's counters.
+fn profile(rest: &[String]) -> ExitCode {
+    if rest.first().map(String::as_str) != Some("attach") {
+        return usage();
+    }
+    let args = &rest[1..];
+    let profile = match flag(args, "--profile").unwrap_or("dma") {
+        "dma" => Profile::Dma,
+        "stream" => Profile::Stream,
+        other => return fail(&format!("unknown profile {other}; use dma or stream")),
+    };
+    let lanes = match flag(args, "--lanes").map(str::parse::<u8>) {
+        None => 4,
+        Some(Ok(n)) if (1..=8).contains(&n) => n,
+        Some(_) => return fail("--lanes must be 1..=8"),
+    };
+    match attach(profile, lanes) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => fail(&format!("{e:?}")),
+    }
+}
+
+fn attach(profile: Profile, lanes: u8) -> Result<(), RuntimeError> {
+    let (mut host, device) = attach_simulated_device(lanes, profile, None)?;
+    println!("profile {profile:?} attached: {lanes} lanes (simulated device, loopback, plain)");
+    check_device(&mut host)?;
+    let dev = device.stop()?;
+    println!(
+        "device: {} requests, {} errors, wrote {} B, read {} B, DMA {} B, {} interrupts",
+        dev.requests, dev.errors, dev.bytes_written, dev.bytes_read, dev.dma_bytes, dev.interrupts
+    );
+    println!("check: write/read-back and DMA passed");
+    Ok(())
+}
+
+fn check_device(host: &mut Host) -> Result<(), RuntimeError> {
+    let src = host.alloc(1024)?;
+    let dst = host.alloc(1024)?;
+    let pattern: Vec<u8> = (0..512u32).map(|i| i as u8).collect();
+    host.write(&src, 0, &pattern)?;
+    if host.read(&src, 0, 512)? != pattern {
+        return Err(RuntimeError::Protocol("read-back mismatch"));
+    }
+    if host.dma(&src, 0, &dst, 0, 512)? != 512 {
+        return Err(RuntimeError::Protocol("DMA moved the wrong byte count"));
+    }
+    if host.read(&dst, 0, 512)? != pattern {
+        return Err(RuntimeError::Protocol("DMA copy mismatch"));
+    }
+    host.free(src)?;
+    host.free(dst)
 }
 
 fn train(rest: &[String]) -> ExitCode {

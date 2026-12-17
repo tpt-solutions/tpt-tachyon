@@ -13,8 +13,10 @@ categories = ["command-line-utilities", "hardware-support"]
 publish = false
 
 [dependencies]
+tpt-tachyon-core = { path = "../../crates/tpt-tachyon-core" }
 tpt-tachyon-sim = { path = "../../crates/tpt-tachyon-sim" }
 tpt-tachyon-link = { path = "../../crates/tpt-tachyon-link" }
+tpt-tachyon-runtime = { path = "../../crates/tpt-tachyon-runtime" }
 
 [[bin]]
 name = "tachyonctl"
