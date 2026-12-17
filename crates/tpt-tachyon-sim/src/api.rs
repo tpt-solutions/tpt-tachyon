@@ -202,5 +202,30 @@ mod tests {
         assert_eq!(parse_duration_ns("10ms"), Some(10_000_000));
         assert_eq!(parse_duration_ns("5"), None);
         assert_eq!(parse_reliability("r2"), Some(ReliabilityMode::R2));
+        assert_eq!(parse_reliability("R9"), None);
+        assert_eq!(parse_size_bytes("1GB"), Some(1 << 30));
+        assert_eq!(parse_size_bytes(""), None);
+        assert_eq!(parse_duration_ns("10xs"), None);
+    }
+
+    #[test]
+    fn zero_sizes_are_rejected() {
+        let cfg = LinkConfig::default();
+        assert!(run_latency(&cfg, 0, 1_000_000, ReliabilityMode::R2).is_err());
+        assert!(run_dma(&cfg, 0, ReliabilityMode::R2).is_err());
+    }
+
+    #[test]
+    fn latency_message_count_is_capped() {
+        let cfg = LinkConfig::default();
+        let (report, _) = run_latency(&cfg, 256, u64::MAX, ReliabilityMode::R2).expect("runs");
+        assert!(report.render().contains("x 100000"));
+    }
+
+    #[test]
+    fn dma_transfer_reports_its_size() {
+        let cfg = LinkConfig::default();
+        let (report, _) = run_dma(&cfg, 4096, ReliabilityMode::R2).expect("runs");
+        assert!(report.render().contains("4096 B x 1"));
     }
 }

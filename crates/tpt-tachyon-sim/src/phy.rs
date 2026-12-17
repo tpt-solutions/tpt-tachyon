@@ -114,5 +114,19 @@ mod tests {
         assert_eq!(phy.lane_skew_ns(1), 5);
         assert_eq!(phy.lane_skew_ns(9), 0);
         assert_eq!(phy.base_latency_ns(), cfg.base_latency_ns);
+        assert_eq!(phy.rate_gbps(), cfg.lane_rate_gbps);
+        assert_eq!(phy.jitter_ns(), cfg.jitter_ns);
+    }
+
+    #[test]
+    fn only_the_sim_profile_is_implemented() {
+        let names: Vec<&str> = PhyProfile::ALL.iter().map(|p| p.name()).collect();
+        let mut unique = names.clone();
+        unique.sort_unstable();
+        unique.dedup();
+        assert_eq!(unique.len(), names.len(), "profile names must be unique");
+        for p in PhyProfile::ALL {
+            assert_eq!(p.implemented(), p == PhyProfile::Sim, "{}", p.name());
+        }
     }
 }

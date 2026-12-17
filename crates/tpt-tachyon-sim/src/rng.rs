@@ -53,4 +53,22 @@ mod tests {
         let u = Rng::new(7).unit();
         assert!((0.0..1.0).contains(&u));
     }
+
+    #[test]
+    fn different_seeds_diverge() {
+        let mut a = Rng::new(1);
+        let mut b = Rng::new(2);
+        assert_ne!(a.next_u64(), b.next_u64());
+    }
+
+    #[test]
+    fn unit_stays_in_range_and_below_respects_bound() {
+        let mut r = Rng::new(99);
+        for _ in 0..10_000 {
+            let u = r.unit();
+            assert!((0.0..1.0).contains(&u));
+            assert!(r.below(17) < 17);
+        }
+        assert_eq!(r.below(0), 0);
+    }
 }
