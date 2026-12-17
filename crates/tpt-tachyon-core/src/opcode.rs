@@ -64,6 +64,9 @@ pub enum Opcode {
     Reset = 0x0070,
     /// Error notification.
     Error = 0x0080,
+    /// Time-sync reading from the master clock. Body: `master_ns u64 LE`,
+    /// `seq u32 LE` (see `tpt-tachyon-link::clock`). Added in v0.1 as decision D-15.
+    Sync = 0x0004,
 }
 
 /// Opcode values reserved for later versions. Invalid in v0.
@@ -78,7 +81,7 @@ pub const RESERVED_LATER: [(u16, &str); 5] = [
 impl Opcode {
     /// Every v0 opcode, in index order (index is the bit position in a
     /// session's enabled-opcode mask).
-    pub const ALL: [Opcode; 15] = [
+    pub const ALL: [Opcode; 16] = [
         Opcode::Ping,
         Opcode::Train,
         Opcode::Credit,
@@ -94,6 +97,7 @@ impl Opcode {
         Opcode::Interrupt,
         Opcode::Reset,
         Opcode::Error,
+        Opcode::Sync,
     ];
 
     /// Decodes a wire opcode.
@@ -117,9 +121,12 @@ impl Opcode {
     #[must_use]
     pub const fn cell_type(self) -> CellType {
         match self {
-            Opcode::Ping | Opcode::Train | Opcode::Credit | Opcode::Reset | Opcode::Error => {
-                CellType::Control
-            }
+            Opcode::Ping
+            | Opcode::Train
+            | Opcode::Credit
+            | Opcode::Reset
+            | Opcode::Error
+            | Opcode::Sync => CellType::Control,
             Opcode::Stream => CellType::Data,
             _ => CellType::Transaction,
         }
@@ -169,7 +176,9 @@ mod tests {
             assert_eq!(Opcode::from_wire(*op as u16), Ok(*op));
             assert_eq!(op.index() as usize, i);
         }
-        assert_eq!(all_mask().count_ones(), 15);
+        assert_eq!(all_mask().count_ones(), 16);
+        assert_eq!(Opcode::from_wire(0x0004), Ok(Opcode::Sync));
+        assert_eq!(Opcode::Sync.cell_type(), CellType::Control);
     }
 
     #[test]

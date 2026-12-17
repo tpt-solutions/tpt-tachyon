@@ -119,6 +119,39 @@ mod tests {
     use super::{Error, WireCode};
 
     #[test]
+    fn every_error_maps_to_its_wire_family() {
+        let cases: [(Error, WireCode); 12] = [
+            (
+                Error::BufferTooSmall { needed: 2, have: 1 },
+                WireCode::BadSize,
+            ),
+            (Error::InvalidCellSize(100), WireCode::BadSize),
+            (Error::VersionUnsupported(9), WireCode::Version),
+            (Error::NonZeroPadding, WireCode::Malformed),
+            (Error::InvalidVc(99), WireCode::Malformed),
+            (Error::MalformedBody("x"), WireCode::Malformed),
+            (Error::ReservedOpcode(0x0100), WireCode::BadOpcode),
+            (
+                Error::PayloadCrcMismatch {
+                    expected: 1,
+                    found: 2,
+                },
+                WireCode::PayloadCrc,
+            ),
+            (Error::ReservedFlags(0x8000), WireCode::Malformed),
+            (Error::InvalidCellType(7), WireCode::Malformed),
+            (
+                Error::PayloadTooLarge { len: 9, max: 8 },
+                WireCode::Malformed,
+            ),
+            (Error::ReservedNonZero("pad"), WireCode::Malformed),
+        ];
+        for (err, want) in cases {
+            assert_eq!(err.wire_code(), want as u16, "{err:?}");
+        }
+    }
+
+    #[test]
     fn wire_codes_are_stable() {
         assert_eq!(
             Error::HeaderCrcMismatch {

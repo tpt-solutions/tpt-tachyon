@@ -76,7 +76,8 @@ const CONTROL_OPS: u32 = bit(Opcode::Ping)
     | bit(Opcode::Train)
     | bit(Opcode::Credit)
     | bit(Opcode::Reset)
-    | bit(Opcode::Error);
+    | bit(Opcode::Error)
+    | bit(Opcode::Sync);
 
 const TXN_OPS: u32 = bit(Opcode::ReadReq)
     | bit(Opcode::ReadCpl)
