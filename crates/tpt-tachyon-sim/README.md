@@ -129,8 +129,8 @@ validation, the trace round trip, and PHY parameter mapping.
 
 ## Limitations
 
-- **Clock drift is not modelled.** `tpt-tachyon-link` has an estimator, but the
-  simulator does not generate drift.
+- **Clock drift is a receiver error only.** `clock_drift_ppm` (default 0, limited to
+  ±1000) scales each arrival timestamp. The master clock and sync cells are not simulated.
 - **No PHY or MAC processing delay.** Those latency components are always zero.
   They are not measurements.
 - **Slot model simplification.** A lane carries one cell per slot, which caps a

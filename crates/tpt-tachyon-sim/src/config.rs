@@ -51,6 +51,11 @@ pub struct LinkConfig {
     pub retry_rtt_ns: Option<u64>,
     /// Seed for the deterministic generator.
     pub seed: u64,
+    /// Frequency error of the receiver's arrival clock relative to the master,
+    /// in ppm (positive: the receiver clock runs fast). Zero by default. Each
+    /// arrival timestamp is scaled by this error, so measured latency drifts
+    /// with elapsed time. Limited to ±1000 ppm.
+    pub clock_drift_ppm: f64,
 }
 
 impl Default for LinkConfig {
@@ -73,6 +78,7 @@ impl Default for LinkConfig {
             retry_limit: 4,
             retry_rtt_ns: None,
             seed: 1,
+            clock_drift_ppm: 0.0,
         }
     }
 }
@@ -119,6 +125,9 @@ impl LinkConfig {
         }
         if self.lane_skew_ns.len() > usize::from(self.lanes) {
             return Err("lane_skew_ns has more entries than lanes".to_string());
+        }
+        if !(self.clock_drift_ppm.is_finite() && self.clock_drift_ppm.abs() <= 1000.0) {
+            return Err("clock_drift_ppm must be within ±1000".to_string());
         }
         Ok(())
     }

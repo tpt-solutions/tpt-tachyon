@@ -222,7 +222,13 @@ impl Sim<'_> {
             let jitter = self.rng.below(self.phy.jitter_ns() + 1);
             let skew = self.phy.lane_skew_ns(lane);
             let prop = self.phy.base_latency_ns() + skew + jitter;
-            let arrival = start + ser + prop;
+            // Receiver clock error: the arrival is stamped by a clock that runs
+            // `clock_drift_ppm` fast, so the timestamp is scaled by that error.
+            let true_arrival = start + ser + prop;
+            let drift = ((true_arrival as f64) * self.cfg.clock_drift_ppm / 1e6).round() as i64;
+            let arrival = u64::try_from(true_arrival as i64 + drift)
+                .unwrap_or(0)
+                .max(start + ser);
 
             st.transmissions += 1;
             st.breakdown.queue_ns += start0 - ready;
@@ -567,6 +573,37 @@ mod tests {
         let out = simulate(&cfg, &Faults::none(), &msgs, false).unwrap();
         assert!(out.stats.credit_stalls > 0);
         assert!(out.messages[0].complete);
+    }
+
+    #[test]
+    fn receiver_clock_drift_scales_arrival_timestamps() {
+        let run = |ppm: f64| {
+            let cfg = LinkConfig {
+                ber: 0.0,
+                jitter_ns: 0,
+                lane_skew_ns: vec![],
+                clock_drift_ppm: ppm,
+                ..LinkConfig::default()
+            };
+            let msgs = [msg(0, 256 * 40, 2, ReliabilityMode::R3)];
+            simulate(&cfg, &Faults::none(), &msgs, false)
+                .unwrap()
+                .last_done_ns
+        };
+        let base = run(0.0);
+        assert_eq!(
+            run(0.0),
+            base,
+            "zero drift must be deterministic and unchanged"
+        );
+        assert!(
+            run(1000.0) > base,
+            "a fast receiver clock stamps later arrivals"
+        );
+        assert!(
+            run(-1000.0) < base,
+            "a slow receiver clock stamps earlier arrivals"
+        );
     }
 
     #[test]

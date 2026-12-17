@@ -18,7 +18,11 @@ semantic versioning.
 - `tpt-tachyon-sim` command line: `run`, `report`, `list-workloads`, `phy-profiles`.
 - Tests: determinism, retry, corruption, credit window, lane failure, VC isolation, config validation, trace round trip.
 
+### Added (since first release of this crate)
+- `clock_drift_ppm` in the link config: receiver clock error that scales arrival timestamps (±1000 ppm). Zero by default, so recorded results are unchanged.
+- Trace parser enforces the v1 specification in `docs/trace-format.md`: header required first, version and source checked, lane and VC ranges checked.
+
 ### Known limitations
-- Clock drift is not simulated.
+- Clock drift is a receiver error only; the master clock and sync cells are not simulated.
 - PHY and MAC processing latency are zero.
 - Only the `sim` PHY is implemented.
