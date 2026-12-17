@@ -16,11 +16,17 @@ matching change in `spec.txt` / `SPEC.md`, the code, and the tests.
 | D-07 | Lane striping: cell *n* goes to the *(n mod active)*-th active lane. The active set comes from the lane manager. | `tpt-tachyon-link/src/lane.rs` |
 | D-08 | Lane health: a lane is removed when its error rate or jitter exceeds policy. The last active lane is never removed. A lane is reinstated explicitly and its statistics reset. | `tpt-tachyon-link/src/lane.rs` |
 | D-09 | Retry: retransmit interval `rto`, bounded attempts, hard deadline. Expiry reports `Timeout`. Budget exhaustion reports `RetryExhausted`. Duplicates are suppressed by the receive reorder buffer. | `tpt-tachyon-link/src/retry.rs`, `lane.rs` |
+| D-14 | **Decided (recommended option), not yet implemented.** Cumulative acknowledgement rides on the existing CREDIT opcode (VC 0) as an extension carrying the highest in-order sequence per VC. No new ACK opcode, so the opcode table stays as it is. Retransmission over the eth-bridge is the follow-up that uses it. | Planned: `tpt-tachyon-core/src/opcode.rs` body format, `tpt-tachyon-eth-bridge` |
+| D-15 | **Added.** `SYNC = 0x0004`, a control-cell opcode (VC 0) whose body is `master_ns u64 LE, seq u32 LE`. Enabled in every profile. Appended at the end of `Opcode::ALL` so existing mask bit positions are unchanged. | `tpt-tachyon-core/src/opcode.rs`, `session.rs`, `tpt-tachyon-link/src/clock.rs` (`MasterClock`, `SlaveClock`) |
+| D-16 | **Kept.** `key_epoch` (byte 10) stays as the key/session generation field. The eth-bridge uses it to reject cells from an old session after RESET. Revisit when session key establishment lands (Phase 2); a separate key-identifier field is the likely change then. | `tpt-tachyon-eth-bridge/src/lib.rs` |
+| D-17 | **Recommended for Phase 2.** HDL: Verilog-2001 subset (synthesizable, widest vendor and open-tool support). Simulation with Verilator. Tool licences must be reviewed before use (not yet done); no HDL code is in the repo. | Not implemented |
+| D-18 | **Decided.** Trace format v1 (text, `docs/trace-format.md`) is the final Phase 1 format. A binary or compact format is deferred until a measured need exists. | `tpt-tachyon-sim/src/trace.rs`, `docs/trace-format.md` |
+| D-19 | **Accepted.** MSRV 1.88 (required by the proptest dev-dependency). BSL-1.0 stays allowed in `deny.toml`, but only as the chosen alternative of `ryu` (Apache-2.0 OR BSL-1.0). | `Cargo.toml`, `deny.toml` |
+| D-20 | **Decided.** Do not tag `v0.1.0` yet. The Phase 1 exit item "stable virtual link over Ethernet" is open (loopback only). Tag and publish after that item and the licence audit are done. | `todo.md` |
 | D-10 | Link state machine: Down → Discover → Training → Up ⇄ Degraded → Down. RESET is accepted from any state and returns to Down. Undefined transitions are rejected. | `tpt-tachyon-link/src/training.rs` |
 | D-11 | Control-plane authentication is a **placeholder** keyed checksum with a 64-entry replay window. It is not cryptographic and is replaced in Phase 2. | `tpt-tachyon-link/src/auth.rs` |
 | D-12 | Payload CRC: optional in R0, required in R1–R4 (spec §14). | `tpt-tachyon-core/src/session.rs` (`payload_crc_required`) |
 | D-13 | Session-setup wire form of a contract: 33 bytes (version, opcodes, size set, lanes, rate, retry limit, reorder window, security, clock, profile, per-VC reliability). Sent as the body of a PING on a 256 B bootstrap cell. Each side's agreed contract carries its own clock role. | `tpt-tachyon-core/src/session.rs` (`to_wire`, `from_wire`), `tpt-tachyon-eth-bridge` |
-| D-14 | **Open.** Retransmission over a real transport needs an acknowledgement opcode, and v0 has none. Until one is decided, the eth-bridge PHY is loss-tolerant (R0/R1-like) and does not retransmit. Proposed next step: an ACK cell type or a CREDIT extension carrying a cumulative sequence. | Not implemented |
 
 ## Header layout (D-01)
 
@@ -61,6 +67,6 @@ because the loss-tolerant modes accept a lost cell.
 - **Reset and errors.** RESET returns the link to Down. ERROR cells carry the 16-bit wire codes in `tpt-tachyon-core/src/error.rs` (`WireCode`).
 - **Reliability modes (§14).** R0 has no CRC check, so corrupt cells are delivered and counted. R1 drops corrupt cells. R2 retransmits within a budget, unordered. R3 retransmits and delivers in order per VC. R4 is R3 plus duplicated control cells on every active lane.
 - **Latency accounting (§15.4, §26).** The simulator reports each component: queue, slot, serialization, propagation, retry and reorder. See `docs/latency-budget.md`.
-- **Clock (§15.3).** `DriftEstimator` computes ppm from two sync samples. It is not yet wired into the simulator.
+- **Clock (§15.3).** `MasterClock` builds SYNC bodies, `SlaveClock` applies them and estimates drift (`DriftEstimator`). The simulator applies a configured drift to arrival times (`clock_drift_ppm`). SYNC cells are not yet sent over a live transport.
 - **Security modes (§21.3).** Plain and auth are implemented. Encrypted and isolated are rejected by validation.
 - **Device profiles (§20).** Each profile has an allowed-opcode mask (`Profile::allowed_opcodes`).

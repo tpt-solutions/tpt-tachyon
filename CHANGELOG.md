@@ -8,6 +8,10 @@ in `ProtocolVersion` (currently 0.1).
 ## [Unreleased]
 
 ### Added
+- SYNC opcode (`0x0004`, control cell, decision D-15) and `MasterClock` in `tpt-tachyon-link` for the master side of the clock model.
+- `tachyonctl profile attach` runs a write/read-back and DMA check against the simulated device. `link status` reports the configured clock drift.
+- Decisions D-14 to D-20 recorded in `docs/spec-decisions.md` (recommended options adopted; see that file for status).
+- Unit tests for core error mapping, sim PHY/RNG/API helpers and the FENCE body.
 - Repository licensing: `LICENSE-MIT`, `LICENSE-APACHE`, README licence section, SPDX headers on all Rust sources, `deny.toml`.
 - Workspace layout, toolchain pin, rustfmt and clippy configuration, CI workflow.
 - `tpt-tachyon-core`: cell format (D-01), CRC-32 (D-03), opcode table (D-04), cell sizes (D-05), session contract and negotiation (D-06), error and wire codes. Property tests, schema test, cell-decoder fuzz target.

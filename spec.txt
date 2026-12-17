@@ -490,6 +490,8 @@ RESET
 reset channel/device
 ERROR
 error notification
+SYNC
+master clock reading and sequence (control cell, VC 0; body: master_ns u64 LE, seq u32 LE; see 15.3)
 Later:
 Opcode
 Purpose
@@ -576,6 +578,10 @@ hardware timestamping;
 periodic sync cells;
 drift estimation;
 guard bands between slots.
+
+SYNC cells (decision D-15) carry the master clock reading and a sequence number on VC 0.
+A receiver ignores a SYNC whose sequence does not advance, so duplicated or reordered
+sync cells cannot move its clock backwards. Drift is estimated from the sample pairs.
 15.4 Bounded Latency
 Tachyon should define latency as:
 
@@ -603,6 +609,10 @@ else:
 
 Receivers return credits as buffers drain.
 This prevents unbounded queues and helps maintain deterministic behavior.
+
+Cumulative acknowledgement (decision D-14): a CREDIT cell may carry, per virtual channel,
+the highest in-order sequence number received. Reliable modes (14) use it to release
+retransmission state. No separate ACK opcode exists in v0.
 17. Ordering Model
 Tachyon needs a clear ordering model.
 Initial model:
@@ -750,6 +760,10 @@ inline hardware encryption
 isolated
 dedicated directional link plus encryption
 For real products, inline hardware encryption is preferred.
+
+Key epoch (decision D-16): header byte 10 (key_epoch) identifies the key generation. In auth
+mode it also marks the session generation, so a cell from before a RESET is rejected. A
+separate key identifier may be added when session key establishment is specified (Phase 2).
 22. Formal Specification Strategy
 This project should be specification-first.
 The fast path should be modeled as a state machine.
@@ -1092,6 +1106,10 @@ tpt-tachyon-transaction
 tpt-tachyon-sim
 tachyonctl
 tachyon-bench
+Decided in docs/spec-decisions.md (D-14 to D-20). Trace format v1 (text) is final for Phase 1;
+binary or compact formats are deferred. The HDL approach for Phase 2 is a Verilog-2001 subset
+with Verilator, pending a tool-licence review. The v0.1.0 tag waits for the stable-link exit item.
+
 MVP demo:
 
 tpt-tachyon-sim run configs/four-lane-dock.yaml

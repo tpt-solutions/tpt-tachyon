@@ -93,7 +93,7 @@ Legend: `[ ]` todo · `[x]` done · `[~]` in progress (edit by hand) · (§N) = 
 - [x] `ordering.rs`: per-VC in-order delivery, FENCE across selected channels
 - [x] Reliability modes, implemented in this order: R1 → R3 → R0 → R2 → R4 (§30 risk 3)
 - [x] Optional FEC hook (cost modelled only; no real codec in v0)
-- [ ] Clock model: master clock, sync cells, drift estimation
+- [x] Clock model: master clock (`MasterClock`), SYNC body and opcode (D-15), drift estimation. SYNC cells over a live transport are in Phase 1.
 - [x] Link training state machine (TRAIN, PING, link up/down, RESET)
 - [x] Authenticated control plane (auth mode) using a placeholder keyed MAC; real crypto deferred to Phase 2
 - [ ] Unit tests and proptests per module
@@ -159,7 +159,7 @@ Legend: `[ ]` todo · `[x]` done · `[~]` in progress (edit by hand) · (§N) = 
 - [x] `eth-bridge` PHY over UDP (std sockets, Windows + Linux)
 - [ ] Raw Ethernet transport (pcap / AF_PACKET) as a later sub-task; document licensing of any capture library
 - [x] Session negotiation over the real transport (fast-path contract exchange)
-- [ ] Time sync and slot timing on a non-real-time OS; document jitter limits honestly
+- [ ] Time sync and slot timing on a non-real-time OS; document jitter limits honestly (SYNC opcode decided, D-15; sending it over eth-bridge is not done)
 - [x] Lane mapping onto multiple UDP flows / sockets
 - [x] Plain and auth security modes end-to-end
 - [x] Graceful shutdown, reset and reconnect
@@ -171,13 +171,15 @@ Legend: `[ ]` todo · `[x]` done · `[~]` in progress (edit by hand) · (§N) = 
 - [x] Remote buffer read/write API in a userspace runtime library
 
 ### Tools
-- [ ] `tachyonctl`: discover, pair (stub), train, link status, link lanes, profile attach
+- [x] `tachyonctl`: train, link status, link lanes, profile attach (simulated device, loopback)
+- [ ] `tachyonctl`: discover (needs a discovery transport; exit 3 today)
+- [ ] `tachyonctl`: pair (needs the pairing flows in Phase 2; exit 3 today)
 - [x] `tachyonctl`: trace (`--vc`, `--show-retries`)
 - [x] `tachyon-bench`: latency (`--payload`, `--duration`)
 - [x] `tachyon-bench`: throughput
 - [x] `tachyon-bench`: dma (`--size`, `--reliability`)
 - [x] `tachyon-trace`: capture, filter and inspect traces
-- [ ] Final trace file format spec (versioned, binary or compact)
+- [x] Final trace file format spec: text v1 is final for Phase 1 (D-18); binary or compact deferred
 - [ ] Link telemetry: latency, jitter, BER, loss, lane skew, retry rate, thermal state, beam quality
 - [x] Reproducible benchmark harness with pinned configs and recorded results
 
@@ -193,14 +195,14 @@ Legend: `[ ]` todo · `[x]` done · `[~]` in progress (edit by hand) · (§N) = 
 - [x] Reproducible benchmarks
 - [x] Remote buffer read/write works
 - [x] Simulated device attachment works
-- [ ] Tag `v0.1.0`; publish crates only after the licence audit passes
+- [ ] Tag `v0.1.0`; publish crates only after the licence audit passes (decided D-20: not yet, waiting for the stable-link item above)
 
 ---
 
 ## Phase 2 — Hardware-adjacent prototype (milestones)
 
 ### Link layer for FPGA
-- [ ] Choose HDL approach (Verilog/VHDL/Amaranth/SpinalHDL/Chisel) and check tool licences
+- [ ] Choose HDL approach (Verilog/VHDL/Amaranth/SpinalHDL/Chisel) and check tool licences (decided D-17: Verilog-2001 subset, Verilator; tool licence review still open)
 - [ ] FPGA-friendly link layer (no allocation, bounded state, fixed timing)
 - [ ] Fixed cell parser in HDL with cell-format conformance tests against the Rust model
 - [ ] Credit engine
