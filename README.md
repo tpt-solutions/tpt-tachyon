@@ -88,7 +88,10 @@ Fuzzing (`crates/tpt-tachyon-core/fuzz`) needs `cargo-fuzz` and is not run in CI
 - [`docs/architecture.md`](docs/architecture.md), [`docs/latency-budget.md`](docs/latency-budget.md),
   [`docs/reliability-modes.md`](docs/reliability-modes.md), [`docs/lane-bonding.md`](docs/lane-bonding.md),
   [`docs/host-integration.md`](docs/host-integration.md), [`docs/trace-format.md`](docs/trace-format.md) (v1, final),
-  [`docs/timing-and-transports.md`](docs/timing-and-transports.md) (measured host timing, raw Ethernet decision)
+  [`docs/timing-and-transports.md`](docs/timing-and-transports.md) (measured host timing, raw Ethernet decision),
+  [`docs/performance-targets.md`](docs/performance-targets.md) (T0–T4 status against measured results),
+  [`docs/threat-model.md`](docs/threat-model.md) (draft, not yet reviewed), and
+  [`docs/security-decisions.md`](docs/security-decisions.md) (AEAD choice, key handling)
 - [`formal/`](formal/): cell schema, TLA+ models (not yet checked), invariant map
 - [`todo.md`](todo.md): the project plan
 - [`benchmarks/results/`](benchmarks/results/): recorded simulation results (dashboard: `dock-4lane-dashboard.html`)

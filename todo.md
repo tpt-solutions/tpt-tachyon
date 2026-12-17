@@ -214,7 +214,7 @@ Legend: `[ ]` todo · `[x]` done · `[~]` in progress (edit by hand) · (§N) = 
 - [ ] No host network stack in the fast path
 
 ### Security (deferred from P0–1)
-- [ ] Choose AEAD (ChaCha20-Poly1305 and/or AES-GCM; verify crate licences)
+- [x] Choose AEAD (ChaCha20-Poly1305 and/or AES-GCM; verify crate licences)
 - [ ] Session key establishment and key epochs
 - [ ] Replay protection
 - [ ] Inline encryption mode and isolated mode
@@ -274,7 +274,7 @@ Legend: `[ ]` todo · `[x]` done · `[~]` in progress (edit by hand) · (§N) = 
 - [x] `docs/reliability-modes.md`
 - [x] `docs/lane-bonding.md`
 - [x] `docs/host-integration.md`
-- [ ] Performance-target table (T0–T4) kept in sync with measured results
+- [x] Performance-target table (T0–T4) kept in sync with measured results
 - [ ] API docs published (docs.rs or equivalent)
 - [ ] Docs site (static generator; licence-check the toolchain)
 - [ ] Release notes for every tagged version
