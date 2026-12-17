@@ -23,5 +23,15 @@ in `ProtocolVersion` (currently 0.1).
 - TLA+ models of credits/retry/reorder, ordering and link state (not yet model-checked), and an invariant map.
 - Documentation: spec decisions, architecture, latency budget, reliability modes, lane bonding, host integration, trace format, roadmap, SPEC.md.
 
+- `tpt-tachyon-link`: SYNC-cell codec and `SlaveClock` (drift-corrected local-to-master time); `telemetry` module; property tests mirroring the invariants in `formal/invariants` (`tests/invariants.rs`).
+- `tpt-tachyon-sim`: `clock_drift_ppm` receiver clock error (default 0); trace parser enforces the final v1 format (`docs/trace-format.md`).
+- `tpt-tachyon-eth-bridge`: placeholder-tag `auth` mode with per-VC replay windows; `reset`, `close` and reconnect with session generations; `link_state` and `telemetry`; `timing` example measuring host sleep overshoot and loopback round trip.
+- `tpt-tachyon-runtime` (new): userspace runtime with remote buffers, stream, DMA, doorbells and interrupts over the eth-bridge, and a simulated device endpoint.
+- `tpt-tachyon-daemon` (new): `tachyond serve`, a session prototype with a self-test loop and status output.
+- Documentation: `docs/timing-and-transports.md` (measured host timing and the raw-Ethernet licensing decision); trace format v1 marked final.
+
+### Fixed
+- eth-bridge: a stream cell read in the same poll as the peer's PING was dropped; cells from a previous session could be accepted after a reset; a stray stream cell could abort a handshake.
+
 ### Not yet
-- `tachyond` daemon, retransmission over real transport (open decision D-14), raw Ethernet, device profiles, hardware PHYs, security beyond the placeholder, TLC runs.
+- Retransmission over a real transport (open decision D-14), raw Ethernet, hardware PHYs and profiles, cryptographic security (placeholder only), TLC runs, release tag `v0.1.0`.

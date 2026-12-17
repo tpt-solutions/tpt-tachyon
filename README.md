@@ -26,12 +26,14 @@ Crates live in `crates/` and tools in `tools/`. Each has its own README and CHAN
 | [`tpt-tachyon-link`](crates/tpt-tachyon-link/README.md) | | Credits, superframe schedule, lane striping and health, reorder buffer, retry, ordering, clock drift, training state machine, FEC cost model. `no_std`. |
 | [`tpt-tachyon-transaction`](crates/tpt-tachyon-transaction/README.md) | | Reads, non-posted writes, DMA descriptors and chunking, fences, streams, doorbells and interrupts. `no_std`. |
 | [`tpt-tachyon-sim`](crates/tpt-tachyon-sim/README.md) | `tachyon-sim` | Deterministic simulator with YAML config, nine workloads, fault injection, metrics and a trace format. |
-| [`tpt-tachyon-eth-bridge`](crates/tpt-tachyon-eth-bridge/README.md) | | Phase 1 `eth-bridge` PHY: cells over real UDP sockets (one per lane), session handshake, credits, reordering. No retransmission yet (D-14). |
+| [`tpt-tachyon-eth-bridge`](crates/tpt-tachyon-eth-bridge/README.md) | | Phase 1 `eth-bridge` PHY: cells over real UDP sockets (one per lane), session handshake, credits, reordering, placeholder-tag auth mode, reset and close. No retransmission yet (D-14). |
+| [`tpt-tachyon-runtime`](crates/tpt-tachyon-runtime/README.md) | | Phase 1 userspace runtime: remote buffers, stream, DMA, doorbells and interrupts over the eth-bridge, with a simulated device endpoint. |
 | [`tpt-tachyon-profile-accel`](crates/tpt-tachyon-profile-accel/README.md) | | Placeholder for the accelerator profile (Phase 4). |
 | [`tpt-tachyon-profile-storage`](crates/tpt-tachyon-profile-storage/README.md) | | Placeholder for the storage profile (Phase 4). |
 | [`tpt-tachyon-bench`](tools/tpt-tachyon-bench/README.md) | `tachyon-bench` | Latency, throughput and DMA benchmarks over the simulator. Pinned results in `benchmarks/results/`. |
 | [`tpt-tachyon-trace`](tools/tpt-tachyon-trace/README.md) | `tachyon-trace` | Capture, filter and inspect traces. |
 | [`tpt-tachyon-ctl`](tools/tpt-tachyon-ctl/README.md) | `tachyonctl` | Status, lanes, training, trace, bench. Device commands report "not available in this build". |
+| [`tpt-tachyon-daemon`](tools/tpt-tachyon-daemon/README.md) | `tachyond` | Session prototype: sets up a session to a simulated device, runs a self-test workload, reports link status. |
 
 The fuzz package [`tpt-tachyon-core-fuzz`](crates/tpt-tachyon-core/fuzz/README.md) is separate and is not part of the workspace build.
 
@@ -49,7 +51,9 @@ cargo run -p tpt-tachyon-sim -- run configs/four-lane-dock.yaml --duration 5ms
 cargo run -p tpt-tachyon-bench -- dma --size 256MB --reliability R2
 cargo run -p tpt-tachyon-sim -- report configs/four-lane-dock.yaml --out dashboard.html
 cargo run -p tpt-tachyon-ctl -- link status
+cargo run -p tpt-tachyon-daemon -- serve --duration 2s            # session, self-test, status
 cargo run -p tpt-tachyon-eth-bridge --example loopback -- 200 4096   # real UDP on loopback
+cargo run -p tpt-tachyon-eth-bridge --example timing --release -- 500  # host timing numbers
 ```
 
 Regenerate the recorded benchmarks: `sh scripts/run-benchmarks.sh`.
@@ -83,7 +87,8 @@ Fuzzing (`crates/tpt-tachyon-core/fuzz`) needs `cargo-fuzz` and is not run in CI
 - [`docs/spec-decisions.md`](docs/spec-decisions.md): the §33 decisions, with IDs used in code
 - [`docs/architecture.md`](docs/architecture.md), [`docs/latency-budget.md`](docs/latency-budget.md),
   [`docs/reliability-modes.md`](docs/reliability-modes.md), [`docs/lane-bonding.md`](docs/lane-bonding.md),
-  [`docs/host-integration.md`](docs/host-integration.md), [`docs/trace-format.md`](docs/trace-format.md)
+  [`docs/host-integration.md`](docs/host-integration.md), [`docs/trace-format.md`](docs/trace-format.md) (v1, final),
+  [`docs/timing-and-transports.md`](docs/timing-and-transports.md) (measured host timing, raw Ethernet decision)
 - [`formal/`](formal/): cell schema, TLA+ models (not yet checked), invariant map
 - [`todo.md`](todo.md): the project plan
 - [`benchmarks/results/`](benchmarks/results/): recorded simulation results (dashboard: `dock-4lane-dashboard.html`)

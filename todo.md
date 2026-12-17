@@ -112,7 +112,7 @@ Legend: `[ ]` todo · `[x]` done · `[~]` in progress (edit by hand) · (§N) = 
 - [x] Deterministic simulation core with seeded RNG and virtual time (reproducible runs)
 - [x] `phy.rs`: PHY abstraction trait and `sim` PHY profile
 - [x] `channel.rs`: bandwidth, base latency, jitter, BER, cell loss
-- [ ] `channel.rs`: lane skew, beam interruption, clock drift, serialization delay
+- [x] `channel.rs`: lane skew, beam interruption, clock drift, serialization delay
 - [x] Queue depth, credit starvation, retry cost, FEC cost models
 - [x] YAML config loader (e.g. `desk-dock-60ghz`); choose a maintained MIT/dual-licensed YAML crate and audit its licence
 - [x] `configs/four-lane-dock.yaml` (from §23.1)
@@ -139,7 +139,7 @@ Legend: `[ ]` todo · `[x]` done · `[~]` in progress (edit by hand) · (§N) = 
 - [x] `formal/invariants/`: control cells remain valid during data-lane degradation
 - [x] `formal/invariants/`: VC isolation (bulk traffic cannot starve VC 0)
 - [ ] Run TLC and record state-space bounds and results
-- [ ] Mirror each TLA+ invariant as a Rust property test
+- [x] Mirror each TLA+ invariant as a Rust property test
 - [ ] Trace-conformance test: sim traces replayed against the TLA+ model (stretch)
 
 ### Phase 0 exit criteria (§29)
@@ -161,14 +161,14 @@ Legend: `[ ]` todo · `[x]` done · `[~]` in progress (edit by hand) · (§N) = 
 - [x] Session negotiation over the real transport (fast-path contract exchange)
 - [ ] Time sync and slot timing on a non-real-time OS; document jitter limits honestly
 - [x] Lane mapping onto multiple UDP flows / sockets
-- [ ] Plain and auth security modes end-to-end
-- [ ] Graceful shutdown, reset and reconnect
+- [x] Plain and auth security modes end-to-end
+- [x] Graceful shutdown, reset and reconnect
 
 ### Profiles
-- [ ] `tachyon-stream` profile
-- [ ] `tachyon-dma` profile (submit descriptor, read/write remote buffer, signal completion)
-- [ ] Simulated device attachment (virtual device endpoint on the remote side)
-- [ ] Remote buffer read/write API in a userspace runtime library
+- [x] `tachyon-stream` profile
+- [x] `tachyon-dma` profile (submit descriptor, read/write remote buffer, signal completion)
+- [x] Simulated device attachment (virtual device endpoint on the remote side)
+- [x] Remote buffer read/write API in a userspace runtime library
 
 ### Tools
 - [ ] `tachyonctl`: discover, pair (stub), train, link status, link lanes, profile attach
@@ -190,9 +190,9 @@ Legend: `[ ]` todo · `[x]` done · `[~]` in progress (edit by hand) · (§N) = 
 
 ### Phase 1 exit criteria (§29)
 - [ ] Stable virtual link over Ethernet/UDP
-- [ ] Reproducible benchmarks
-- [ ] Remote buffer read/write works
-- [ ] Simulated device attachment works
+- [x] Reproducible benchmarks
+- [x] Remote buffer read/write works
+- [x] Simulated device attachment works
 - [ ] Tag `v0.1.0`; publish crates only after the licence audit passes
 
 ---
