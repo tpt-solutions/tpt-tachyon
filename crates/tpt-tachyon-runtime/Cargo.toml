@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+[package]
+name = "tpt-tachyon-runtime"
+description = "Tachyon userspace runtime: remote buffers, stream, DMA and doorbells over the eth-bridge, with a simulated device endpoint"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+readme = "README.md"
+keywords = ["tachyon", "remote-buffer", "dma", "runtime", "interconnect"]
+categories = ["network-programming", "hardware-support"]
+publish = false
+
+[dependencies]
+tpt-tachyon-core = { path = "../tpt-tachyon-core" }
+tpt-tachyon-link = { path = "../tpt-tachyon-link" }
+tpt-tachyon-eth-bridge = { path = "../tpt-tachyon-eth-bridge" }
+
+[lints]
+workspace = true

@@ -437,6 +437,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "tpt-tachyon-daemon"
+version = "0.1.0"
+dependencies = [
+ "tpt-tachyon-core",
+ "tpt-tachyon-runtime",
+]
+
+[[package]]
 name = "tpt-tachyon-eth-bridge"
 version = "0.1.0"
 dependencies = [
@@ -459,6 +467,15 @@ version = "0.1.0"
 [[package]]
 name = "tpt-tachyon-profile-storage"
 version = "0.1.0"
+
+[[package]]
+name = "tpt-tachyon-runtime"
+version = "0.1.0"
+dependencies = [
+ "tpt-tachyon-core",
+ "tpt-tachyon-eth-bridge",
+ "tpt-tachyon-link",
+]
 
 [[package]]
 name = "tpt-tachyon-sim"

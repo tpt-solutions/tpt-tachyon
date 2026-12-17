@@ -7,9 +7,11 @@ members = [
     "crates/tpt-tachyon-transaction",
     "crates/tpt-tachyon-sim",
     "crates/tpt-tachyon-eth-bridge",
+    "crates/tpt-tachyon-runtime",
     "crates/tpt-tachyon-profile-accel",
     "crates/tpt-tachyon-profile-storage",
     "tools/tpt-tachyon-ctl",
+    "tools/tpt-tachyon-daemon",
     "tools/tpt-tachyon-bench",
     "tools/tpt-tachyon-trace",
 ]

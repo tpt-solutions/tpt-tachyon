@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+[package]
+name = "tpt-tachyon-daemon"
+description = "tachyond: Tachyon session daemon prototype. Sets up a session to a simulated device, runs a self-test workload and reports link status"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+readme = "README.md"
+keywords = ["tachyon", "daemon", "session", "interconnect", "runtime"]
+categories = ["network-programming", "command-line-utilities"]
+publish = false
+
+[[bin]]
+name = "tachyond"
+path = "src/main.rs"
+
+[dependencies]
+tpt-tachyon-core = { path = "../../crates/tpt-tachyon-core" }
+tpt-tachyon-runtime = { path = "../../crates/tpt-tachyon-runtime" }
+
+[lints]
+workspace = true
