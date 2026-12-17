@@ -115,6 +115,34 @@ pub fn decode_sync_body(body: &[u8]) -> Result<(u64, u32), tpt_tachyon_core::err
     Ok((u64::from_le_bytes(m), u32::from_le_bytes(s)))
 }
 
+/// Master side of the clock model: produces SYNC bodies with an increasing
+/// sequence number. The caller supplies the master time, so the model is
+/// deterministic and testable without a real timer.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct MasterClock {
+    seq: u32,
+}
+
+impl MasterClock {
+    /// Creates a master clock whose first SYNC carries sequence 1.
+    #[must_use]
+    pub const fn new() -> Self {
+        Self { seq: 0 }
+    }
+
+    /// Sequence number of the most recent SYNC (0 before the first).
+    #[must_use]
+    pub const fn last_seq(&self) -> u32 {
+        self.seq
+    }
+
+    /// Builds the next SYNC body for master time `now_ns`.
+    pub fn next_sync(&mut self, now_ns: u64) -> [u8; SYNC_BODY_LEN] {
+        self.seq = self.seq.wrapping_add(1);
+        encode_sync_body(now_ns, self.seq)
+    }
+}
+
 /// Maps local time onto master time using the most recent sync sample and the
 /// estimated drift. Before the first sync no mapping is possible.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -196,6 +224,23 @@ mod sync_tests {
         // Master runs 50 ppm fast: 2 s of local time maps to 2 s + 100 us.
         assert_eq!(c.drift_ppm(), Some(50));
         assert_eq!(c.to_master(2_000_000_000), Some(2_000_000_000 + 100_000));
+    }
+
+    #[test]
+    fn master_sync_bodies_drive_a_slave() {
+        let mut master = MasterClock::new();
+        let mut slave = SlaveClock::new();
+        // The slave's local clock runs 50 ppm slow relative to the master.
+        for k in 0..4u64 {
+            let master_ns = k * 1_000_000_000;
+            let local_ns = 5_000 + master_ns - master_ns / 20_000;
+            let body = master.next_sync(master_ns);
+            let (m, seq) = decode_sync_body(&body).expect("well-formed body");
+            assert!(slave.on_sync(local_ns, m, seq));
+        }
+        assert_eq!(master.last_seq(), 4);
+        let ppm = slave.drift_ppm().expect("drift estimated");
+        assert!((ppm - 50).abs() <= 2, "estimated {ppm} ppm");
     }
 
     #[test]
